@@ -101,3 +101,5 @@ def display_summary(quakes):
     print(f"  Strongest:          M {max_mag}")
     print(f"  Average magnitude:  M {avg_mag:.1f}")
     print(f"  Most mentioned:     {top_region}")
+
+    

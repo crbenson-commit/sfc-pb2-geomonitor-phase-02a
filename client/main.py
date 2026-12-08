@@ -118,6 +118,5 @@ def run(args=None):
 
     display_summary(quakes)
 
-
 if __name__ == "__main__":
     run()
