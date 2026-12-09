@@ -17,8 +17,10 @@ def fetch_live_earthquakes(min_magnitude=None, limit=None, period="day"):
     if limit is not None:
         params["limit"] = limit
 
+
     response = requests.get(USGS_BASE_URL, params=params, timeout=10)
     response.raise_for_status()
+
     data = response.json()
 
     # Transform each GeoJSON feature into a simple dict

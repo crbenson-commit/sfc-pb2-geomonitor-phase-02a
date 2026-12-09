@@ -29,6 +29,7 @@ def earthquakes_live(request):
         return JsonResponse({"error": f"USGS API error: {e}"}, status=503)
 
     return JsonResponse({"earthquakes": earthquakes})
+
 def event_list(request):
     events = Event.objects.all()
     results = []
