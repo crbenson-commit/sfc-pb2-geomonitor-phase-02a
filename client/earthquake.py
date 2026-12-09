@@ -34,6 +34,17 @@ def parse_earthquake(feature):
         "alert": properties.get("alert"),
     }
 
+def parse_earthquakes_local(features):
+    """Parse a list of raw earthquake features into simplified dicts.
+
+    Args:
+        features: List of GeoJSON feature dicts from the USGS API response.
+
+    Returns:
+        A list of simplified earthquake dicts.
+    """
+    return {features}
+
 
 def filter_by_magnitude(quakes, min_mag):
     """Filter earthquakes by minimum magnitude.

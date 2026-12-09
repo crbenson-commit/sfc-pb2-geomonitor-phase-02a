@@ -4,6 +4,7 @@ import sys
 
 import requests.exceptions
 from usgs_client import fetch_earthquakes
+from api_client import get_events, get_live_earthquakes
 from earthquake import (
     parse_earthquake,
     filter_by_magnitude,
@@ -82,10 +83,19 @@ def run(args=None):
 
     # --- Request Layer ---
     try:
-        raw_features = fetch_earthquakes(
+        
+        raw_features = fetch_earthquakes( # Actually calling USGS API directly
             time_period=options["time_period"],
             min_magnitude=options["min_magnitude"],
         )
+        
+
+    # if trying to utilize a local database instead of the USGS API, uncomment this and comment out lines 86-90 above.
+    # This will need also the parsing to be local as well, as the current parse_earthquake function is designed for the USGS API response format.
+    
+        #raw_features = get_events() # Used to indirectly call USGS API
+  
+    
     except requests.exceptions.Timeout:
         print("\nThe USGS API timed out. Try again in a moment.")
         return
@@ -97,7 +107,12 @@ def run(args=None):
         return
 
     # --- Transform Layer ---
+
+    # Uncomment line below to utilize USGS API direcltly.
     quakes = [parse_earthquake(f) for f in raw_features]
+
+    # Uncomment line below to utilize local database instead of USGS API.
+    # quakes = [f for f in raw_features]
 
     if options["keyword"]:
         quakes = filter_by_keyword(quakes, options["keyword"])
@@ -108,6 +123,9 @@ def run(args=None):
     if options["significant"]:
         quakes = filter_by_magnitude(quakes, 4.5)
 
+    if options["min_magnitude"] is not None:
+        quakes = filter_by_magnitude(quakes, options["min_magnitude"])
+
     quakes = sort_earthquakes(quakes, key=options["sort_by"], reverse=True)
 
     # --- Display Layer ---
@@ -115,7 +133,7 @@ def run(args=None):
         display_earthquakes(quakes, formatter=format_significant_earthquake)
     else:
         display_earthquakes(quakes)
-
+    
     display_summary(quakes)
 
 if __name__ == "__main__":

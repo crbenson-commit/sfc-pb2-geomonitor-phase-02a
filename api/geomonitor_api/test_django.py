@@ -11,6 +11,7 @@ def api_client():
     return Client()
 
 @pytest.mark.django_db
+
 def test_event_list_returns_all_events(api_client):
     # Create test data
     Event.objects.create(
@@ -18,13 +19,19 @@ def test_event_list_returns_all_events(api_client):
         time="2024-01-01T00:00:00Z", longitude=0.0, latitude=0.0,
         detail_url="https://example.com",
     )
+    Event.objects.create(
+        usgs_id="test002", magnitude=2.0, place="Test Place 2: electric Boogaloo",
+        time="2025-01-01T00:00:00Z", longitude=0.33, latitude=0.55,
+        detail_url="https://example.com",
+    )
 
     response = api_client.get("/api/events/")
 
     assert response.status_code == 200
     data = response.json()
-    assert len(data["events"]) == 1
+    assert len(data["events"]) == 2
     assert data["events"][0]["magnitude"] == 5.0 
+    assert data["events"][1]["magnitude"] == 2.0
 
 #GET /api/earthquakes/live/ returns data (mocked)
 @pytest.mark.django_db
